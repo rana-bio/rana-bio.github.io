@@ -47,6 +47,39 @@ body { background: #f4f5f7; font-family: "Segoe UI", Tahoma, Arial, sans-serif; 
 .fc-btn:focus-visible, .fc-chip:focus-visible, .fc-card:focus-visible { outline: 3px solid #111827; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .fc-inner { transition: none; } }
 
+
+/* landscape layout: whole card visible, controls on the sides */
+.page { width: min(100%, 1180px); padding: 8px 10px 14px; }
+.fc-wrap { padding: 10px; gap: 6px; }
+.hdr { padding: 4px 6px 0; }
+.hdr h1 { font-size: 1.15rem; margin: 0; display: inline; }
+.hdr .fact { font-size: .85rem; padding: 2px 10px; margin: 0 8px; }
+.hdr .intro, .grp-label { display: none; }
+.fc-chips { margin: 2px 0; gap: 8px; }
+.fc-chip { min-height: 34px; padding: 3px 12px; font-size: .9rem; }
+.closing { margin: 4px 0 0; font-size: .9rem; }
+.fc-stage { gap: 6px; width: 100%; }
+.fc-count { font-size: .85rem; padding: 2px 12px; }
+.fc-hint { font-size: .85rem; }
+.fc-row { display: flex; direction: rtl; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+.fc-side { display: flex; flex-direction: column; gap: 14px; flex: 0 0 auto; width: clamp(84px, 13vw, 150px); }
+.fc-side .fc-btn { padding: 12px 6px; width: 100%; font-size: 1rem; }
+.fc-mid { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+.fc-card { --ar: 0.628; --avail: calc(100vh - 200px); --avail: calc(100dvh - 200px); width: min(100%, calc(var(--avail) * var(--ar))); aspect-ratio: auto; height: auto; }
+.fc-card::before { content: ""; display: block; padding-top: calc(100% / var(--ar)); }
+.fc-inner { position: absolute; inset: 0; width: auto; height: auto; }
+.fc-card { position: relative; }
+.fc-face { box-shadow: 0 4px 0 #4c1d95, 0 8px 12px rgba(76,29,149,.3); }
+.fc-back { box-shadow: 0 4px 0 #065f46, 0 8px 12px rgba(6,95,70,.3); }
+@media (max-width: 700px) { .fc-row { gap: 6px; } .fc-side { width: 72px; } .fc-side .fc-btn { font-size: .8rem; padding: 10px 2px; min-height: 48px; } .fc-card { --avail: calc(100dvh - 215px); } .fc-chip { font-size: .8rem; padding: 3px 8px; } }
+@media (max-height: 520px) { .hdr { display: none; } .fc-card { --avail: calc(100dvh - 110px); } }
+
+.fc-btn-zoom { background: linear-gradient(#a78bfa, #7c3aed); box-shadow: 0 6px 0 #4c1d95, 0 10px 14px rgba(76,29,149,.35); font-size: .9rem !important; }
+#zoomBox { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.88); display: flex; flex-direction: column; align-items: center; padding: 10px; box-sizing: border-box; }
+#zoomBox[hidden] { display: none; }
+#zoomClose { font: inherit; font-weight: 800; color: #fff; background: #e11d48; border: 0; border-radius: 12px; padding: 8px 20px; min-height: 44px; cursor: pointer; margin-bottom: 8px; }
+#zoomScroll { overflow: auto; width: 100%; flex: 1; text-align: center; }
+#zoomImg { width: min(100%, 980px); height: auto; background: #fff; border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -61,22 +94,28 @@ body { background: #f4f5f7; font-family: "Segoe UI", Tahoma, Arial, sans-serif; 
   <div class="fc-chips" id="unitChips" role="group" aria-label="الوحدة"></div>
   <div class="fc-stage" id="stage" hidden>
     <p class="fc-count" id="count"></p>
-    <button type="button" class="fc-card" id="cardBtn">
-      <span class="fc-inner">
-        <span class="fc-face"><img id="qImg" alt=""></span>
-        <span class="fc-face fc-back"><img id="sImg" alt=""></span>
-      </span>
-    </button>
-    <p class="fc-hint" id="hint"></p>
-    <div class="fc-nav">
-      <button type="button" class="fc-btn fc-btn-nav" id="prevBtn">السابق</button>
-      <button type="button" class="fc-btn fc-btn-flip" id="flipBtn">اقلبي البطاقة</button>
-      <button type="button" class="fc-btn fc-btn-nav" id="nextBtn">التالي</button>
+    <div class="fc-row">
+      <div class="fc-side">
+        <button type="button" class="fc-btn fc-btn-nav" id="prevBtn">السابق</button>
+      </div>
+      <div class="fc-mid"><button type="button" class="fc-card" id="cardBtn">
+        <span class="fc-inner">
+          <span class="fc-face"><img id="qImg" alt=""></span>
+          <span class="fc-face fc-back"><img id="sImg" alt=""></span>
+        </span>
+      </button></div>
+      <div class="fc-side">
+        <button type="button" class="fc-btn fc-btn-nav" id="nextBtn">التالي</button>
+        <button type="button" class="fc-btn fc-btn-flip" id="flipBtn">اقلبي البطاقة</button>
+        <button type="button" class="fc-btn fc-btn-zoom" id="zoomBtn">تكبير للقراءة</button>
+      </div>
     </div>
+    <p class="fc-hint" id="hint"></p>
   </div>
   <p id="emptyMsg" hidden style="text-align:center">لا توجد بطاقات في هذا الاختيار.</p>
   <p class="closing">المعلمة رنا عبدالجواد</p>
 </div></div>
+<div id="zoomBox" hidden role="dialog" aria-label="تكبير البطاقة"><button type="button" id="zoomClose">إغلاق ✕</button><div id="zoomScroll"><img id="zoomImg" alt=""></div></div>
 <script>
 var CARDS = [{"set":"a","n":1,"unit":1,"kind":"mcq","q":"a-q-01","s":"a-s-01"},{"set":"a","n":2,"unit":1,"kind":"mcq","q":"a-q-02","s":"a-s-02"},{"set":"a","n":3,"unit":1,"kind":"mcq","q":"a-q-03","s":"a-s-03"},{"set":"a","n":4,"unit":1,"kind":"mcq","q":"a-q-04","s":"a-s-04"},{"set":"a","n":5,"unit":1,"kind":"mcq","q":"a-q-05","s":"a-s-05"},{"set":"a","n":6,"unit":1,"kind":"mcq","q":"a-q-06","s":"a-s-06"},{"set":"a","n":7,"unit":1,"kind":"mcq","q":"a-q-07","s":"a-s-07"},{"set":"a","n":8,"unit":1,"kind":"mcq","q":"a-q-08","s":"a-s-08"},{"set":"a","n":9,"unit":1,"kind":"mcq","q":"a-q-09","s":"a-s-09"},{"set":"a","n":10,"unit":1,"kind":"mcq","q":"a-q-10","s":"a-s-10"},{"set":"a","n":11,"unit":1,"kind":"mcq","q":"a-q-11","s":"a-s-11"},{"set":"a","n":12,"unit":1,"kind":"mcq","q":"a-q-12","s":"a-s-12"},{"set":"a","n":13,"unit":1,"kind":"mcq","q":"a-q-13","s":"a-s-13"},{"set":"a","n":14,"unit":1,"kind":"mcq","q":"a-q-14","s":"a-s-14"},{"set":"a","n":15,"unit":2,"kind":"mcq","q":"a-q-15","s":"a-s-15"},{"set":"a","n":16,"unit":2,"kind":"mcq","q":"a-q-16","s":"a-s-16"},{"set":"a","n":17,"unit":2,"kind":"mcq","q":"a-q-17","s":"a-s-17"},{"set":"a","n":18,"unit":2,"kind":"mcq","q":"a-q-18","s":"a-s-18"},{"set":"a","n":19,"unit":2,"kind":"mcq","q":"a-q-19","s":"a-s-19"},{"set":"a","n":20,"unit":2,"kind":"mcq","q":"a-q-20","s":"a-s-20"},{"set":"a","n":21,"unit":2,"kind":"mcq","q":"a-q-21","s":"a-s-21"},{"set":"a","n":22,"unit":2,"kind":"mcq","q":"a-q-22","s":"a-s-22"},{"set":"a","n":23,"unit":2,"kind":"mcq","q":"a-q-23","s":"a-s-23"},{"set":"a","n":24,"unit":2,"kind":"mcq","q":"a-q-24","s":"a-s-24"},{"set":"a","n":25,"unit":2,"kind":"mcq","q":"a-q-25","s":"a-s-25"},{"set":"a","n":26,"unit":2,"kind":"mcq","q":"a-q-26","s":"a-s-26"},{"set":"a","n":27,"unit":2,"kind":"mcq","q":"a-q-27","s":"a-s-27"},{"set":"a","n":28,"unit":2,"kind":"mcq","q":"a-q-28","s":"a-s-28"},{"set":"a","n":29,"unit":2,"kind":"mcq","q":"a-q-29","s":"a-s-29"},{"set":"a","n":30,"unit":2,"kind":"mcq","q":"a-q-30","s":"a-s-30"},{"set":"a","n":31,"unit":2,"kind":"mcq","q":"a-q-31","s":"a-s-31"},{"set":"a","n":32,"unit":2,"kind":"mcq","q":"a-q-32","s":"a-s-32"},{"set":"a","n":33,"unit":2,"kind":"mcq","q":"a-q-33","s":"a-s-33"},{"set":"a","n":34,"unit":2,"kind":"mcq","q":"a-q-34","s":"a-s-34"},{"set":"a","n":35,"unit":2,"kind":"mcq","q":"a-q-35","s":"a-s-35"},{"set":"a","n":36,"unit":2,"kind":"mcq","q":"a-q-36","s":"a-s-36"},{"set":"a","n":37,"unit":2,"kind":"mcq","q":"a-q-37","s":"a-s-37"},{"set":"a","n":38,"unit":2,"kind":"mcq","q":"a-q-38","s":"a-s-38"},{"set":"a","n":39,"unit":2,"kind":"mcq","q":"a-q-39","s":"a-s-39"},{"set":"a","n":40,"unit":2,"kind":"mcq","q":"a-q-40","s":"a-s-40"},{"set":"a","n":41,"unit":2,"kind":"mcq","q":"a-q-41","s":"a-s-41"},{"set":"a","n":42,"unit":2,"kind":"mcq","q":"a-q-42","s":"a-s-42"},{"set":"a","n":43,"unit":3,"kind":"mcq","q":"a-q-43","s":"a-s-43"},{"set":"a","n":44,"unit":3,"kind":"mcq","q":"a-q-44","s":"a-s-44"},{"set":"a","n":45,"unit":3,"kind":"mcq","q":"a-q-45","s":"a-s-45"},{"set":"a","n":46,"unit":3,"kind":"mcq","q":"a-q-46","s":"a-s-46"},{"set":"a","n":47,"unit":3,"kind":"mcq","q":"a-q-47","s":"a-s-47"},{"set":"a","n":48,"unit":3,"kind":"mcq","q":"a-q-48","s":"a-s-48"},{"set":"a","n":49,"unit":3,"kind":"mcq","q":"a-q-49","s":"a-s-49"},{"set":"a","n":50,"unit":3,"kind":"mcq","q":"a-q-50","s":"a-s-50"},{"set":"b","n":1,"unit":1,"kind":"essay","q":"b-q-01","s":"b-s-01"},{"set":"b","n":2,"unit":1,"kind":"essay","q":"b-q-02","s":"b-s-02"},{"set":"b","n":3,"unit":1,"kind":"essay","q":"b-q-03","s":"b-s-03"},{"set":"b","n":4,"unit":1,"kind":"essay","q":"b-q-04","s":"b-s-04"},{"set":"b","n":5,"unit":1,"kind":"essay","q":"b-q-05","s":"b-s-05"},{"set":"b","n":6,"unit":1,"kind":"essay","q":"b-q-06","s":"b-s-06"},{"set":"b","n":7,"unit":1,"kind":"essay","q":"b-q-07","s":"b-s-07"},{"set":"b","n":8,"unit":1,"kind":"essay","q":"b-q-08","s":"b-s-08"},{"set":"b","n":9,"unit":1,"kind":"essay","q":"b-q-09","s":"b-s-09"},{"set":"b","n":10,"unit":1,"kind":"essay","q":"b-q-10","s":"b-s-10"},{"set":"b","n":11,"unit":1,"kind":"essay","q":"b-q-11","s":"b-s-11"},{"set":"b","n":12,"unit":1,"kind":"essay","q":"b-q-12","s":"b-s-12"},{"set":"b","n":13,"unit":1,"kind":"essay","q":"b-q-13","s":"b-s-13"},{"set":"b","n":14,"unit":1,"kind":"essay","q":"b-q-14","s":"b-s-14"},{"set":"b","n":15,"unit":1,"kind":"essay","q":"b-q-15","s":"b-s-15"},{"set":"b","n":16,"unit":1,"kind":"essay","q":"b-q-16","s":"b-s-16"},{"set":"b","n":17,"unit":1,"kind":"essay","q":"b-q-17","s":"b-s-17"},{"set":"b","n":18,"unit":2,"kind":"essay","q":"b-q-18","s":"b-s-18"},{"set":"b","n":19,"unit":2,"kind":"essay","q":"b-q-19","s":"b-s-19"},{"set":"b","n":20,"unit":2,"kind":"essay","q":"b-q-20","s":"b-s-20"},{"set":"b","n":21,"unit":2,"kind":"essay","q":"b-q-21","s":"b-s-21"},{"set":"b","n":22,"unit":2,"kind":"essay","q":"b-q-22","s":"b-s-22"},{"set":"b","n":23,"unit":2,"kind":"essay","q":"b-q-23","s":"b-s-23"},{"set":"b","n":24,"unit":2,"kind":"essay","q":"b-q-24","s":"b-s-24"},{"set":"b","n":25,"unit":2,"kind":"essay","q":"b-q-25","s":"b-s-25"},{"set":"b","n":26,"unit":2,"kind":"essay","q":"b-q-26","s":"b-s-26"},{"set":"b","n":27,"unit":2,"kind":"essay","q":"b-q-27","s":"b-s-27"},{"set":"b","n":28,"unit":2,"kind":"essay","q":"b-q-28","s":"b-s-28"},{"set":"b","n":29,"unit":2,"kind":"essay","q":"b-q-29","s":"b-s-29"},{"set":"b","n":30,"unit":2,"kind":"essay","q":"b-q-30","s":"b-s-30"},{"set":"b","n":31,"unit":2,"kind":"essay","q":"b-q-31","s":"b-s-31"},{"set":"b","n":32,"unit":2,"kind":"essay","q":"b-q-32","s":"b-s-32"},{"set":"b","n":33,"unit":2,"kind":"essay","q":"b-q-33","s":"b-s-33"},{"set":"b","n":34,"unit":2,"kind":"essay","q":"b-q-34","s":"b-s-34"},{"set":"b","n":35,"unit":2,"kind":"essay","q":"b-q-35","s":"b-s-35"},{"set":"b","n":36,"unit":2,"kind":"essay","q":"b-q-36","s":"b-s-36"},{"set":"b","n":37,"unit":2,"kind":"essay","q":"b-q-37","s":"b-s-37"},{"set":"b","n":38,"unit":2,"kind":"essay","q":"b-q-38","s":"b-s-38"},{"set":"b","n":39,"unit":2,"kind":"essay","q":"b-q-39","s":"b-s-39"},{"set":"b","n":40,"unit":2,"kind":"essay","q":"b-q-40","s":"b-s-40"},{"set":"b","n":41,"unit":2,"kind":"essay","q":"b-q-41","s":"b-s-41"},{"set":"b","n":42,"unit":2,"kind":"essay","q":"b-q-42","s":"b-s-42"},{"set":"b","n":43,"unit":2,"kind":"essay","q":"b-q-43","s":"b-s-43"},{"set":"b","n":44,"unit":2,"kind":"essay","q":"b-q-44","s":"b-s-44"},{"set":"b","n":45,"unit":2,"kind":"essay","q":"b-q-45","s":"b-s-45"},{"set":"b","n":46,"unit":3,"kind":"essay","q":"b-q-46","s":"b-s-46"},{"set":"b","n":47,"unit":3,"kind":"essay","q":"b-q-47","s":"b-s-47"},{"set":"b","n":48,"unit":3,"kind":"essay","q":"b-q-48","s":"b-s-48"},{"set":"b","n":49,"unit":3,"kind":"essay","q":"b-q-49","s":"b-s-49"},{"set":"b","n":50,"unit":3,"kind":"essay","q":"b-q-50","s":"b-s-50"},{"set":"c","n":1,"unit":1,"kind":"essay","q":"c-q-01","s":"c-s-01"},{"set":"c","n":2,"unit":1,"kind":"mcq","q":"c-q-02","s":"c-s-02"},{"set":"c","n":3,"unit":1,"kind":"essay","q":"c-q-03","s":"c-s-03"},{"set":"c","n":4,"unit":1,"kind":"mcq","q":"c-q-04","s":"c-s-04"},{"set":"c","n":5,"unit":1,"kind":"essay","q":"c-q-05","s":"c-s-05"},{"set":"c","n":6,"unit":1,"kind":"mcq","q":"c-q-06","s":"c-s-06"},{"set":"c","n":7,"unit":1,"kind":"essay","q":"c-q-07","s":"c-s-07"},{"set":"c","n":8,"unit":1,"kind":"mcq","q":"c-q-08","s":"c-s-08"},{"set":"c","n":9,"unit":1,"kind":"essay","q":"c-q-09","s":"c-s-09"},{"set":"c","n":10,"unit":1,"kind":"mcq","q":"c-q-10","s":"c-s-10"},{"set":"c","n":11,"unit":1,"kind":"mcq","q":"c-q-11","s":"c-s-11"},{"set":"c","n":12,"unit":1,"kind":"mcq","q":"c-q-12","s":"c-s-12"},{"set":"c","n":13,"unit":1,"kind":"essay","q":"c-q-13","s":"c-s-13"},{"set":"c","n":14,"unit":1,"kind":"mcq","q":"c-q-14","s":"c-s-14"},{"set":"c","n":15,"unit":2,"kind":"mcq","q":"c-q-15","s":"c-s-15"},{"set":"c","n":16,"unit":2,"kind":"essay","q":"c-q-16","s":"c-s-16"},{"set":"c","n":17,"unit":2,"kind":"mcq","q":"c-q-17","s":"c-s-17"},{"set":"c","n":18,"unit":2,"kind":"essay","q":"c-q-18","s":"c-s-18"},{"set":"c","n":19,"unit":2,"kind":"mcq","q":"c-q-19","s":"c-s-19"},{"set":"c","n":20,"unit":2,"kind":"mcq","q":"c-q-20","s":"c-s-20"},{"set":"c","n":21,"unit":2,"kind":"essay","q":"c-q-21","s":"c-s-21"},{"set":"c","n":22,"unit":2,"kind":"mcq","q":"c-q-22","s":"c-s-22"},{"set":"c","n":23,"unit":2,"kind":"essay","q":"c-q-23","s":"c-s-23"},{"set":"c","n":24,"unit":2,"kind":"mcq","q":"c-q-24","s":"c-s-24"},{"set":"c","n":25,"unit":2,"kind":"mcq","q":"c-q-25","s":"c-s-25"},{"set":"c","n":26,"unit":2,"kind":"essay","q":"c-q-26","s":"c-s-26"},{"set":"c","n":27,"unit":2,"kind":"mcq","q":"c-q-27","s":"c-s-27"},{"set":"c","n":28,"unit":2,"kind":"essay","q":"c-q-28","s":"c-s-28"},{"set":"c","n":29,"unit":2,"kind":"mcq","q":"c-q-29","s":"c-s-29"},{"set":"c","n":30,"unit":2,"kind":"essay","q":"c-q-30","s":"c-s-30"},{"set":"c","n":31,"unit":2,"kind":"essay","q":"c-q-31","s":"c-s-31"},{"set":"c","n":32,"unit":2,"kind":"mcq","q":"c-q-32","s":"c-s-32"},{"set":"c","n":33,"unit":2,"kind":"essay","q":"c-q-33","s":"c-s-33"},{"set":"c","n":34,"unit":2,"kind":"mcq","q":"c-q-34","s":"c-s-34"},{"set":"c","n":35,"unit":2,"kind":"essay","q":"c-q-35","s":"c-s-35"},{"set":"c","n":36,"unit":2,"kind":"essay","q":"c-q-36","s":"c-s-36"},{"set":"c","n":37,"unit":2,"kind":"mcq","q":"c-q-37","s":"c-s-37"},{"set":"c","n":38,"unit":2,"kind":"essay","q":"c-q-38","s":"c-s-38"},{"set":"c","n":39,"unit":2,"kind":"essay","q":"c-q-39","s":"c-s-39"},{"set":"c","n":40,"unit":2,"kind":"mcq","q":"c-q-40","s":"c-s-40"},{"set":"c","n":41,"unit":2,"kind":"essay","q":"c-q-41","s":"c-s-41"},{"set":"c","n":42,"unit":2,"kind":"mcq","q":"c-q-42","s":"c-s-42"},{"set":"c","n":43,"unit":3,"kind":"mcq","q":"c-q-43","s":"c-s-43"},{"set":"c","n":44,"unit":3,"kind":"essay","q":"c-q-44","s":"c-s-44"},{"set":"c","n":45,"unit":3,"kind":"mcq","q":"c-q-45","s":"c-s-45"},{"set":"c","n":46,"unit":3,"kind":"essay","q":"c-q-46","s":"c-s-46"},{"set":"c","n":47,"unit":3,"kind":"mcq","q":"c-q-47","s":"c-s-47"},{"set":"c","n":48,"unit":3,"kind":"essay","q":"c-q-48","s":"c-s-48"},{"set":"c","n":49,"unit":3,"kind":"mcq","q":"c-q-49","s":"c-s-49"},{"set":"c","n":50,"unit":3,"kind":"essay","q":"c-q-50","s":"c-s-50"}];
 var SETS = [
@@ -140,6 +179,66 @@ window.addEventListener('keydown', function (e) {
   else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); flipped = !flipped; render(); }
 });
 
+
+var renderTok = 0, faceCache = {};
+function isWide() { return window.innerWidth >= 700 && window.innerWidth / window.innerHeight >= 1; }
+function face(key) {
+  var wide = isWide(), ck = key + (wide ? 'w' : 'p');
+  if (faceCache[ck]) return faceCache[ck];
+  faceCache[ck] = new Promise(function (resolve) {
+    var im = new Image();
+    im.onload = function () {
+      var W = im.naturalWidth, H = im.naturalHeight;
+      if (!wide) { resolve({ url: IMAGES[key], ar: W / H }); return; }
+      var c0 = document.createElement('canvas'); c0.width = W; c0.height = H;
+      var x0 = c0.getContext('2d'); x0.drawImage(im, 0, 0);
+      var px = x0.getImageData(0, 0, W, H).data;
+      var bg = [px[(Math.floor(H / 2) * W + 3) * 4], px[(Math.floor(H / 2) * W + 3) * 4 + 1], px[(Math.floor(H / 2) * W + 3) * 4 + 2]];
+      function blank(y) {
+        var n = 0;
+        for (var x = 0; x < W; x += 2) {
+          var i = (y * W + x) * 4;
+          if (Math.abs(px[i] - bg[0]) > 6 || Math.abs(px[i + 1] - bg[1]) > 6 || Math.abs(px[i + 2] - bg[2]) > 6) { if (++n > 10) return false; }
+        }
+        return true;
+      }
+      var split = -1, y = Math.floor(H * 0.3);
+      while (y < H * 0.75) {
+        if (blank(y)) { var st = y; while (y < H && blank(y)) y++; if (y - st >= 3) { split = Math.floor((st + y) / 2); break; } }
+        else y++;
+      }
+      if (split < 0) { resolve({ url: IMAGES[key], ar: W / H }); return; }
+      // last content row, to trim empty space at the bottom
+      var last = H - 1;
+      var gap = 14, pad = 8, sp2 = split - 4, tH = split, bH = H - sp2, h = Math.max(tH, bH) + pad;
+      var c = document.createElement('canvas'); c.width = W * 2 + gap; c.height = h;
+      var x = c.getContext('2d');
+      x.fillStyle = 'rgb(' + bg[0] + ',' + bg[1] + ',' + bg[2] + ')'; x.fillRect(0, 0, c.width, h);
+      x.drawImage(im, 0, 0, W, tH, W + gap, pad, W, tH);
+      x.drawImage(im, 0, sp2, W, bH, 0, pad, W, bH);
+      x.fillStyle = 'rgba(100,116,139,.35)'; x.fillRect(W + Math.floor(gap / 2) - 1, 12, 2, h - 24);
+      resolve({ url: c.toDataURL('image/png'), ar: c.width / c.height });
+    };
+    im.src = IMAGES[key];
+  });
+  return faceCache[ck];
+}
+var lastWide = isWide();
+window.addEventListener('resize', function () { var w = isWide(); if (w !== lastWide) { lastWide = w; render(); } });
+
+var zoomBox = document.getElementById('zoomBox'), zoomImg = document.getElementById('zoomImg');
+function openZoom() {
+  var l = list(); if (!l.length) return;
+  var c = l[Math.min(idx, l.length - 1)];
+  zoomImg.src = IMAGES[flipped ? c.s : c.q];
+  zoomBox.hidden = false;
+}
+function closeZoom() { zoomBox.hidden = true; }
+document.getElementById('zoomBtn').onclick = openZoom;
+document.getElementById('zoomClose').onclick = closeZoom;
+zoomBox.onclick = function (e) { if (e.target === zoomBox || e.target.id === 'zoomScroll') closeZoom(); };
+window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeZoom(); });
+
 function render() {
   Array.prototype.forEach.call(setChips.children, function (b) {
     b.setAttribute('aria-pressed', b.dataset.sid === setId ? 'true' : 'false');
@@ -153,8 +252,13 @@ function render() {
   var safe = Math.min(idx, l.length - 1);
   var card = l[safe];
   count.textContent = 'بطاقة ' + (safe + 1) + ' من ' + l.length + ' · رقم ' + card.n;
-  qImg.src = IMAGES[card.q]; qImg.alt = 'السؤال ' + card.n;
-  sImg.src = IMAGES[card.s]; sImg.alt = 'الحل ' + card.n;
+  qImg.alt = 'السؤال ' + card.n; sImg.alt = 'الحل ' + card.n;
+  var tok = ++renderTok;
+  Promise.all([face(card.q), face(card.s)]).then(function (r) {
+    if (tok !== renderTok) return;
+    qImg.src = r[0].url; sImg.src = r[1].url;
+    cardBtn.style.setProperty('--ar', Math.min(r[0].ar, r[1].ar).toFixed(4));
+  });
   cardBtn.className = 'fc-card' + (flipped ? ' is-flipped' : '');
   cardBtn.setAttribute('aria-label', flipped ? 'الإجابة، اضغطي للعودة إلى السؤال' : 'السؤال، اضغطي لإظهار الإجابة');
   hint.textContent = flipped ? 'الإجابة · اضغطي للعودة إلى السؤال' : 'اضغطي على البطاقة لإظهار الإجابة';
